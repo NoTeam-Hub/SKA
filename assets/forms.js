@@ -8,6 +8,19 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+  var tsLoading = false, tsQueue = [];
+  function loadTurnstile(cb) {
+    if (window.turnstile) { cb(); return; }
+    tsQueue.push(cb);
+    if (tsLoading) return;
+    tsLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.defer = true;
+    s.onload = function () { tsQueue.splice(0).forEach(function (fn) { fn(); }); };
+    document.head.appendChild(s);
+  }
+
   function setup(form) {
     var type = form.getAttribute('data-ska-form');
     var btn = form.querySelector('button[type=submit]');
@@ -35,6 +48,18 @@
       });
     }
 
+    /* Cloudflare Turnstile (bot check). Active only when SKA_FORMS.turnstileKey is set in config.js. */
+    var tsId = null, tsToken = '', tsBox = null;
+    if (CFG.turnstileKey) {
+      tsBox = document.createElement('div'); tsBox.className = 'ts-box';
+      form.insertBefore(tsBox, btn.parentNode === form ? btn : btn.parentNode);
+      loadTurnstile(function () {
+        tsId = window.turnstile.render(tsBox, { sitekey: CFG.turnstileKey, theme: 'light',
+          callback: function (tk) { tsToken = tk; }, 'expired-callback': function () { tsToken = ''; }, 'error-callback': function () { tsToken = ''; } });
+      });
+    }
+    function resetTs() { tsToken = ''; try { if (tsId !== null) window.turnstile.reset(tsId); } catch (e) {} }
+
     var fileInput = form.elements['resume'];
     var fileName = form.querySelector('.file-name');
     if (fileInput && fileName) {
@@ -61,6 +86,7 @@
         else if (!d.consent) problem = 'Please tick the consent box.';
         else if (d.link && !/^https?:\/\//i.test(d.link)) problem = 'The portfolio link must start with http:// or https://';
       } else if (!d.email && !d.phone) problem = 'Please give an e-mail address or a phone number so that we can reply.';
+      if (!problem && CFG.turnstileKey && !tsToken) problem = 'Please complete the security check (tick the box) before sending.';
       if (problem) { say('err', esc(problem)); return; }
 
       if (!CFG.endpoint) {                                          /* not connected yet: use the visitor's mail app */
@@ -76,7 +102,7 @@
         ? readFile(fileInput.files[0]).then(function (b64) { d.file = { name: fileInput.files[0].name, data: b64 }; })
         : Promise.resolve();
       prep.then(function () {
-        d.type = type; d.elapsed = Date.now() - opened; d.website = '';
+        d.type = type; d.captcha = tsToken; d.elapsed = Date.now() - opened; d.website = '';
         return fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
       }).then(function (r) { return r.json(); })
         .then(function (j) {
@@ -92,7 +118,7 @@
         .catch(function () {
           say('err', 'Sorry, we could not send this just now. Please <a href="' + mailtoFallback(d) + '">click here to e-mail us</a> or write to ' + esc(CFG.mailto || 'info@ska-architects.com') + '.');
         })
-        .then(function () { btn.disabled = false; btn.innerHTML = label; });
+        .then(function () { btn.disabled = false; btn.innerHTML = label; resetTs(); });
     });
   }
 

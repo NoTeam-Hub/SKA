@@ -605,3 +605,8 @@ h4.sm{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
 .ab-st-in .ab-sub{margin:0;padding-left:28px;border-left:2px solid var(--clay)}
 @media(max-width:900px){.ab-st-in{grid-template-columns:1fr;gap:28px}}
 .prin-ph{aspect-ratio:1/1.12;max-height:560px}
+/* About: proper bullets */
+.hl li,.np li{padding-left:26px;margin:0 0 12px;line-height:1.55}
+.hl li::before,.np li::before{content:'';position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--clay);height:7px}
+.np li::before{background:transparent;border:1.5px solid var(--clay);width:7px;height:7px;box-sizing:border-box}
+.np li{color:var(--ink2);font-size:.97rem}

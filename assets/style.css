@@ -610,3 +610,17 @@ h4.sm{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
 .hl li::before,.np li::before{content:'';position:absolute;left:4px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--clay);height:7px}
 .np li::before{background:transparent;border:1.5px solid var(--clay);width:7px;height:7px;box-sizing:border-box}
 .np li{color:var(--ink2);font-size:.97rem}
+/* Careers: current opening */
+.job{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:48px;border:1px solid var(--line);background:#fff;padding:44px 44px 40px;border-radius:0 0 28px 0}
+.job-t{font:300 clamp(1.8rem,3.4vw,2.8rem)/1.1 var(--serif);letter-spacing:-.01em}
+.job-sub{margin-top:10px;color:var(--clay);font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.job-meta{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px;padding:0}
+.job-meta li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font-weight:600;font-size:.92rem}
+.job-meta i{display:inline-flex;color:var(--clay)}
+.sm-h{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:26px 0 14px}
+.job-side{background:var(--paper);border:1px solid var(--line);padding:28px;align-self:start}
+.job-side dt{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:16px}
+.job-side dt:first-child{margin-top:0}
+.job-side dd{margin-top:6px;font-weight:600}
+.job-side .btn{margin-top:26px;width:100%;justify-content:center}
+@media(max-width:900px){.job{grid-template-columns:1fr;gap:30px;padding:28px 22px}}

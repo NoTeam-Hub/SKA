@@ -624,3 +624,4 @@ h4.sm{font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
 .job-side dd{margin-top:6px;font-weight:600}
 .job-side .btn{margin-top:26px;width:100%;justify-content:center}
 @media(max-width:900px){.job{grid-template-columns:1fr;gap:30px;padding:28px 22px}}
+.job-none{align-items:center}
